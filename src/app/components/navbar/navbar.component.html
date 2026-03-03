@@ -1,0 +1,17 @@
+<nav class="navbar bg-primary navbar-expand mb-3" data-bs-theme="dark" *ifAuthenticated>
+  <div class="container-fluid">
+    <a class="nabar-brand" [routerLink]="['/']"> <strong>HR Management</strong></a>
+    <div class="collapse navbar-collapse">
+    </div>
+
+    <ul class="navbar-nav me-3">
+      <app-nav-user style="cursor: pointer;" *ngIf="(currentUser$ | async) as currentUser; else loginButton" (logout)="logout()"
+        [user]="currentUser"></app-nav-user>
+      <ng-template #loginButton>
+        <li class="nav-item">
+          <a class="nav-link" [routerLink]="['/login']">Login</a>
+        </li>
+      </ng-template>
+    </ul>
+  </div>
+</nav>
