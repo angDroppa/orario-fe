@@ -1,6 +1,6 @@
 {
   "/auth": {
-    "target": "http://localhost:5073",
+    "target": "http://localhost:5180",
     "secure": false
   }
 }

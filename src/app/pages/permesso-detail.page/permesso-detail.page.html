@@ -1,0 +1,128 @@
+<div class="container py-4">
+  @if (permesso()) {
+  <div class="card shadow-sm border-0">
+    
+    <!-- Header -->
+    <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">
+        <i class="bi bi-file-earmark-text me-2"></i>
+        Richiesta #{{ permesso()!.richiestaId }}
+      </h5>
+      <span class="badge" [ngClass]="{
+        'bg-success': permesso()!.stato?.toLowerCase() === 'approvato',
+        'bg-danger':  permesso()!.stato?.toLowerCase() === 'rifiutato',
+        'bg-warning text-dark': permesso()!.stato?.toLowerCase() === 'attesa'
+      }">
+        <i class="bi me-1" [ngClass]="{
+          'bi-check-circle-fill': permesso()!.stato?.toLowerCase() === 'approvato',
+          'bi-x-circle-fill':     permesso()!.stato?.toLowerCase() === 'rifiutato',
+          'bi-clock-fill':        permesso()!.stato?.toLowerCase() === 'attesa'
+        }"></i>
+        {{ permesso()!.stato }}
+      </span>
+    </div>
+
+    <div class="card-body">
+      <div class="row g-3">
+
+        <!-- Date -->
+        <div class="col-md-6">
+          <div class="border rounded p-3 h-100">
+            <h6 class="text-muted mb-3"><i class="bi bi-calendar3 me-2"></i>Periodo</h6>
+            <div class="d-flex flex-column gap-2">
+              <div class="d-flex justify-content-between">
+                <span class="text-muted">Data richiesta</span>
+                <strong>{{ permesso()!.dataRichiesta | date:'dd/MM/yyyy' }}</strong>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span class="text-muted">Data inizio</span>
+                <strong>{{ permesso()!.dataInizio | date:'dd/MM/yyyy' }}</strong>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span class="text-muted">Data fine</span>
+                <strong>{{ permesso()!.dataFine | date:'dd/MM/yyyy' }}</strong>
+              </div>
+              @if (permesso()!.oraInizio) {
+              <div class="d-flex justify-content-between">
+                <span class="text-muted">Ora inizio</span>
+                <strong>{{ permesso()!.oraInizio }}</strong>
+              </div>
+              }
+              @if (permesso()!.oraFine) {
+              <div class="d-flex justify-content-between">
+                <span class="text-muted">Ora fine</span>
+                <strong>{{ permesso()!.oraFine }}</strong>
+              </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Info -->
+        <div class="col-md-6">
+          <div class="border rounded p-3 h-100">
+            <h6 class="text-muted mb-3"><i class="bi bi-info-circle me-2"></i>Dettagli</h6>
+            <div class="d-flex flex-column gap-2">
+              <div class="d-flex justify-content-between">
+                <span class="text-muted">Categoria</span>
+                <strong>{{ permesso()!.categoria }}</strong>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span class="text-muted">Richiedente ID</span>
+                <strong>{{ permesso()!.userIdentityId }}</strong>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span class="text-muted">Abilitato</span>
+                <i class="bi" [ngClass]="permesso()!.rowEnabled ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Motivazione -->
+        <div class="col-12">
+          <div class="border rounded p-3">
+            <h6 class="text-muted mb-2"><i class="bi bi-chat-left-text me-2"></i>Motivazione</h6>
+            <p class="mb-0">{{ permesso()!.motivazione }}</p>
+          </div>
+        </div>
+
+        <!-- Valutazione -->
+        @if (permesso()!.dataValutazione) {
+        <div class="col-12">
+          <div class="border rounded p-3">
+            <h6 class="text-muted mb-3"><i class="bi bi-person-check me-2"></i>Valutazione</h6>
+            <div class="d-flex gap-4">
+              <div>
+                <span class="text-muted">Data valutazione</span><br>
+                <strong>{{ permesso()!.dataValutazione | date:'dd/MM/yyyy' }}</strong>
+              </div>
+              @if (permesso()!.userIdentityValutazioneId) {
+              <div>
+                <span class="text-muted">Valutatore ID</span><br>
+                <strong>{{ permesso()!.userIdentityValutazioneId }}</strong>
+              </div>
+              }
+            </div>
+          </div>
+        </div>
+        }
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="card-footer bg-transparent d-flex justify-content-between">
+      <!-- <button class="btn btn-outline-secondary btn-sm" (click)="goBack()">
+        <i class="bi bi-arrow-left me-1"></i> Torna indietro
+      </button> -->
+    </div>
+
+  </div>
+  } @else {
+    <div class="text-center text-muted py-5">
+      <i class="bi bi-exclamation-circle fs-1"></i>
+      <p class="mt-2">Permesso non trovato</p>
+    </div>
+  }
+</div>

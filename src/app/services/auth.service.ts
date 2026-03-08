@@ -17,7 +17,7 @@ export class AuthService {
   protected _currentUser$ = new ReplaySubject<User | null>(1);
   currentUser$ = this._currentUser$.asObservable();
 
-  url= 'http://localhost:5073';
+  url= 'http://localhost:5180';
 
   isAuthenticated$ = this.currentUser$
     .pipe(

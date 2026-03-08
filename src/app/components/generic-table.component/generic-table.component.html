@@ -1,0 +1,43 @@
+<table class="table table-hover border">
+  <thead>
+    <tr>
+      @for (col of columns(); track col.header) {
+        <th class="border bg-secondary text-white">{{ col.header }}</th>
+      }
+      @if (showActions()) {
+        <th class="border bg-secondary text-white text-center">Azioni</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (item of items(); track trackBy()(item)) {
+      <tr [ngClass]="rowClass() ? rowClass()!(item) : ''" (click)="rowClick.emit(item)" style="cursor: pointer">
+        @for (col of columns(); track col.header) {
+          <td class="border" [ngClass]="'text-' + (col.align ?? 'start')">
+            @if (col.badge) {
+              <i [ngClass]="['bi', col.badge(item).icon, col.badge(item).cssClass]"></i>
+            } @else {
+              {{ col.value(item) }}
+            }
+          </td>
+        }
+        @if (showActions()) {
+          <td class="border text-center" (click)="$event.stopPropagation()">
+            <button class="btn btn-warning btn-sm me-1" (click)="onUpdate.emit(trackBy()(item))">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn btn-danger btn-sm" (click)="onDelete.emit(trackBy()(item))">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        }
+      </tr>
+    } @empty {
+      <tr>
+        <td [attr.colspan]="showActions() ? columns().length + 1 : columns().length" class="text-center text-muted">
+          Nessun dato disponibile
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

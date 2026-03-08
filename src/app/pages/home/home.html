@@ -1,1 +1,122 @@
-<h1>home works</h1>
+<app-filter-component (sendFrom)="handleForm($event)" (sendReset)="handleReset()">
+</app-filter-component>
+
+<app-generic-table-component [columns]="columns" [data]="permessi()" [rowClass]="getRowClass" [trackBy]="trackBy"
+    [showActions]="true" (rowClick)="goToDetails($event)" (onDelete)="deleteRequest($event)"
+    (onUpdate)="openEdit($event)"></app-generic-table-component>
+
+<div class="text-center m-3">
+    <button class="btn btn-primary" (click)="loadNextPage()"
+        [disabled]="!permessi() || (permessi()?.pageNumber ?? 0) >= (permessi()?.totalPages ?? 0)">
+        Carica altro
+    </button>
+</div>
+
+<div class="modal fade" id="editModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+
+      <div class="modal-header bg-secondary text-white">
+        <h5 class="modal-title">
+          <i class="bi bi-file-earmark-text me-2"></i>
+          Permesso #{{ selectedPermesso()?.richiestaId }}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeModal()"></button>
+      </div>
+
+      <div class="modal-body">
+        @if (selectedPermesso()) {
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="border rounded p-3 h-100">
+                <h6 class="text-muted mb-3"><i class="bi bi-calendar3 me-2"></i>Periodo</h6>
+                <div class="d-flex flex-column gap-2">
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Data richiesta</span>
+                    <strong>{{ selectedPermesso()!.dataRichiesta | date:'dd/MM/yyyy' }}</strong>
+                  </div>
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Data inizio</span>
+                    <strong>{{ selectedPermesso()!.dataInizio | date:'dd/MM/yyyy' }}</strong>
+                  </div>
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Data fine</span>
+                    <strong>{{ selectedPermesso()!.dataFine | date:'dd/MM/yyyy' }}</strong>
+                  </div>
+                  @if (selectedPermesso()!.oraInizio) {
+                    <div class="d-flex justify-content-between">
+                      <span class="text-muted">Ora inizio</span>
+                      <strong>{{ selectedPermesso()!.oraInizio }}</strong>
+                    </div>
+                  }
+                  @if (selectedPermesso()!.oraFine) {
+                    <div class="d-flex justify-content-between">
+                      <span class="text-muted">Ora fine</span>
+                      <strong>{{ selectedPermesso()!.oraFine }}</strong>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="border rounded p-3 h-100">
+                <h6 class="text-muted mb-3"><i class="bi bi-info-circle me-2"></i>Dettagli</h6>
+                <div class="d-flex flex-column gap-2">
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Categoria</span>
+                    <strong>{{ selectedPermesso()!.categoria }}</strong>
+                  </div>
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Stato</span>
+                    <span class="badge" [ngClass]="{
+                      'bg-success': selectedPermesso()!.stato?.toLowerCase() === 'approvato',
+                      'bg-danger':  selectedPermesso()!.stato?.toLowerCase() === 'rifiutato',
+                      'bg-warning text-dark': selectedPermesso()!.stato?.toLowerCase() === 'attesa'
+                    }">{{ selectedPermesso()!.stato }}</span>
+                  </div>
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Abilitato</span>
+                    <i class="bi" [ngClass]="selectedPermesso()!.rowEnabled ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="border rounded p-3">
+                <h6 class="text-muted mb-2"><i class="bi bi-chat-left-text me-2"></i>Motivazione</h6>
+                <p class="mb-0">{{ selectedPermesso()!.motivazione }}</p>
+              </div>
+            </div>
+
+            @if (selectedPermesso()!.dataValutazione) {
+              <div class="col-12">
+                <div class="border rounded p-3">
+                  <h6 class="text-muted mb-3"><i class="bi bi-person-check me-2"></i>Valutazione</h6>
+                  <div class="d-flex gap-4">
+                    <div>
+                      <span class="text-muted">Data valutazione</span><br>
+                      <strong>{{ selectedPermesso()!.dataValutazione | date:'dd/MM/yyyy' }}</strong>
+                    </div>
+                    @if (selectedPermesso()!.userIdentityValutazioneId) {
+                      <div>
+                        <span class="text-muted">Valutatore ID</span><br>
+                        <strong>{{ selectedPermesso()!.userIdentityValutazioneId }}</strong>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeModal()">Chiudi</button>
+      </div>
+
+    </div>
+  </div>
+</div>

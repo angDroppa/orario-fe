@@ -3,6 +3,7 @@ import { authGuard } from './utils/auth.guard';
 import { Home } from './pages/home/home';
 import { Login } from './pages/login/login';
 import { PageContainer } from './pages/page-container/page-container';
+import { PermessoDetailPage } from './pages/permesso-detail.page/permesso-detail.page';
 
 export const routes: Routes = [
     {
@@ -18,10 +19,10 @@ export const routes: Routes = [
                 path: '',
                 component: Home,
             },
-            // {
-            //     path: ':id',
-            //     component: PermessoDetail,
-            // },
+            {
+                path: ':id',
+                component: PermessoDetailPage,
+            },
           
         ]
     },
