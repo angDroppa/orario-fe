@@ -2,45 +2,44 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { PermessoService } from '../../services/permesso.service';
 import { FilterDTO } from '../../entities/filter.entity';
 import { FilterComponent } from "../../components/filter.component/filter.component";
-import { GenericTableComponent } from "../../components/generic-table.component/generic-table.component";
+import { ColumnDef, GenericTableComponent, ToggleAscDesc } from "../../components/generic-table.component/generic-table.component";
 import { Permesso } from '../../entities/permesso.entity';
 import { DatePipe, NgClass } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Modal } from 'bootstrap';
+import { ScrollAnchorComponent } from "../../components/scroll-anchor.component/scroll-anchor.component";
 @Component({
   selector: 'app-home',
   templateUrl: './home.html',
   styleUrls: ['./home.css'],
-  imports: [FilterComponent, GenericTableComponent, NgClass, DatePipe],
+  imports: [FilterComponent, GenericTableComponent, NgClass, DatePipe, ScrollAnchorComponent],
 })
 export class Home {
   private datePipe = inject(DatePipe);
   private router = inject(Router)
-   selectedPermesso = signal<Permesso | null>(null);
+  selectedPermesso = signal<Permesso | null>(null);
 
   getRowClass = (p: Permesso) => p.rowEnabled ? '' : 'table-secondary';
   trackBy = (p: Permesso) => p.richiestaId;
-  columns = [
-    { header: 'Data Inizio', value: (p: Permesso) => this.datePipe.transform(p.dataInizio, 'mediumDate') },
-    { header: 'Data Fine', value: (p: Permesso) => this.datePipe.transform(p.dataFine, 'mediumDate') },
-    { header: 'Ora Inizio', value: (p: Permesso) => p.oraInizio },
-    { header: 'Ora Fine', value: (p: Permesso) => p.oraFine },
-    { header: 'Categoria', value: (p: Permesso) => p.categoria },
-    // { header: 'Stato', value: (p: Permesso) => p.stato },
+  columns: ColumnDef<Permesso>[] = [
+    { header: 'Data Inizio', field: 'dataInizio', value: p => this.datePipe.transform(p.dataInizio, 'mediumDate'),  width: '200px'},
+    { header: 'Data Fine', field: 'dataFine', value: p => this.datePipe.transform(p.dataFine, 'mediumDate') },
+    { header: 'Ora Inizio', field: 'oraInizio' },
+    { header: 'Ora Fine', field: 'oraFine' },
+    { header: 'Categoria', field: 'categoria' },
     {
       header: 'Stato',
-      value: (p: Permesso) => p.stato,
+      field: 'stato',
       align: 'center',
-      badge: (p: Permesso) => ({
-        'approvato': { icon: 'bi-check-circle-fill', cssClass: 'text-success fs-5' },
-        'rifiutato': { icon: 'bi-x-circle-fill', cssClass: 'text-danger fs-5' },
-        'attesa': { icon: 'bi-question-circle-fill', cssClass: 'text-secondary fs-5' },
-      }[p.stato?.toLowerCase()] ?? { icon: 'bi-question-circle', cssClass: 'text-muted' }),
-
+      badge: p => ({
+        approvato: { icon: 'bi-check-circle-fill', cssClass: 'text-success fs-5' },
+        rifiutato: { icon: 'bi-x-circle-fill', cssClass: 'text-danger fs-5' },
+        attesa: { icon: 'bi-question-circle-fill', cssClass: 'text-secondary fs-5' },
+      }[p.stato?.toLowerCase()] ?? { icon: 'bi-question-circle', cssClass: 'text-muted' })
     },
-    { header: 'Motivazione', value: (p: Permesso) => p.motivazione },
-    { header: 'Data Valutazione', value: (p: Permesso) => this.datePipe.transform(p.dataValutazione, 'mediumDate') },
-    { header: 'Valutatore', value: (p: Permesso) => p.userIdentityValutazioneId },
+    { header: 'Motivazione', field: 'motivazione' },
+    { header: 'Data Valutazione', field: 'dataValutazione', value: p => this.datePipe.transform(p.dataValutazione, 'mediumDate') },
+    { header: 'Valutatore', field: 'userIdentityValutazioneId' }
   ];
 
   private pSrv = inject(PermessoService);
@@ -71,24 +70,29 @@ export class Home {
   // approveRequest(id: number) { console.log('update', id); }
   rifiutaRequest(id: number) { console.log('rifiuta', id); }
 
-   private modal: Modal | null = null;
-
-  ngAfterViewInit() {
-    this.modal = new Modal(document.getElementById('editModal')!);
-  }
 
   approveRequest(id: number) {
     // this.selectedId.set(id);
-    this.modal?.show();
+    // this.modal?.show();
   }
 
   openEdit(id: number) {
-  const p = this.permessi().items.find(x => x.richiestaId === id) ?? null;
-  this.selectedPermesso.set(p);
-  this.modal?.show();
-}
-
-  closeModal() {
-    this.modal?.hide();
+    const p = this.permessi().items.find(x => x.richiestaId === id) ?? null;
+    this.selectedPermesso.set(p);
+    // this.modal?.show();
   }
+
+
+  orderColumn(order: ToggleAscDesc) {
+    const current = this.pSrv.currentFilters() ?? { search: null, enabled: null, orderBy: null, orderDesc: false };
+    this.pSrv.loadPermessi({
+      ...current,
+      orderBy: String(order.col),
+      orderDesc: order.direction
+    }, { pageNumber: 1, pageSize: 10 });
+  }
+
+
+
+
 }

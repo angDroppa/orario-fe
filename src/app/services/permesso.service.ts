@@ -20,12 +20,12 @@ export class PermessoService {
   });
 
   currentFilters = signal<FilterDTO | null>(null);
-  currentPage = signal<PaginationDTO>({ pageNumber: 1, pageSize: 10 });
+  currentPage = signal<PaginationDTO>({ pageNumber: 1, pageSize: 15 });
 
   loadPermessi(filters?: FilterDTO | null, pagination?: PaginationDTO | null) {
     if (filters !== undefined) this.currentFilters.set(filters);
 
-    const targetPage = pagination ?? { pageNumber: 1, pageSize: 10 };
+    const targetPage = pagination ?? { pageNumber: 1, pageSize: 15 };
 
     const params = combineParams(this.currentFilters(), targetPage);
     this.http.get<PaginatedResponse<Permesso>>('http://localhost:5180/api/permesso/richieste', { params })

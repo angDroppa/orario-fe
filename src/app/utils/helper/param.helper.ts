@@ -8,7 +8,8 @@ export function buildFilterParams(filters: FilterDTO | null): HttpParams {
 
   if (filters.search) params = params.set('search', filters.search);
   if (filters.enabled !== null) params = params.set('enabled', String(filters.enabled));
-  if (filters.order !== null) params = params.set('order', String(filters.order));
+  if (filters.orderBy) params = params.set('orderBy', filters.orderBy);
+  if (filters.orderDesc) params = params.set('orderDesc', String(filters.orderDesc));
 
   return params;
 }

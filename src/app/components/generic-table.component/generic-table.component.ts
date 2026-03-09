@@ -4,9 +4,15 @@ import { NgClass, NgFor, NgIf } from '@angular/common';
 
 export interface ColumnDef<T> {
   header: string;
-  value: (item: T) => any;
+  field?: keyof T;
+  value?: (item: T) => any;
   badge?: (item: T) => { icon: string; cssClass: string };
-  align?: string; // <-- deve essere string, non 'center' | 'start' | 'end'
+  align?: string;
+  width?: string;
+}
+export interface ToggleAscDesc {
+  col: keyof any; // o keyof T se vuoi ancora più specifico
+  direction: boolean;
 }
 
 @Component({
@@ -23,6 +29,24 @@ export class GenericTableComponent<T> {
   rowClass = input<(item: T) => string>();
   onDelete = output<any>();
   onUpdate = output<any>();
-  items = computed(() => this.data()?.items ?? []);
-  showActions = input<boolean>(false);
+  showEdit = input<boolean>(false);
+  showDelete = input<boolean>(false);
+  onDirection = output<ToggleAscDesc>();
+
+  // tipizzato correttamente
+  items = computed((): T[] => this.data()?.items ?? []);
+
+  order: ToggleAscDesc = { col: '', direction: false };
+
+  toggleDirection(col: keyof T) {
+
+    if (this.order?.col === col) {
+      this.order = { col, direction: !this.order.direction };
+    } else {
+      this.order = { col, direction: false };
+    }
+
+    this.onDirection.emit(this.order);
+  }
+
 }

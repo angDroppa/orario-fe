@@ -18,7 +18,6 @@ export class FilterComponent {
     form = this.fg.group({
       search: new FormControl<string | null>(null),
       enabled: new FormControl<boolean | null>(null),
-      order: new FormControl<boolean | null>(null)
     })
 
     submit() {
